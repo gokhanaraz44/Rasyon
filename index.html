@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Büyükbaş hayvanlar için profesyonel rasyon hesaplama programı">
+    <title>Büyükbaş Rasyon Hesaplayıcı</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🐄</span>
+                <h1>Rasyon Pro</h1>
+            </div>
+            <p class="tagline">Büyükbaş Hayvanlar İçin Akıllı Rasyon Hesaplayıcı</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Animal Info Section -->
+            <section class="card animal-info">
+                <div class="card-header">
+                    <h2>🐮 Hayvan Bilgileri</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="animalType">Hayvan Türü</label>
+                            <select id="animalType">
+                                <option value="dairy">Süt İneği</option>
+                                <option value="beef">Besi Sığırı</option>
+                                <option value="calf">Buzağı (0-6 ay)</option>
+                                <option value="heifer">Düve</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="weight">Canlı Ağırlık (kg)</label>
+                            <input type="number" id="weight" value="500" min="50" max="1000">
+                        </div>
+                        <div class="form-group">
+                            <label for="milkYield">Süt Verimi (lt/gün)</label>
+                            <input type="number" id="milkYield" value="25" min="0" max="60">
+                        </div>
+                        <div class="form-group">
+                            <label for="fatPercent">Süt Yağ Oranı (%)</label>
+                            <input type="number" id="fatPercent" value="3.5" min="2" max="6" step="0.1">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Feed Selection Section -->
+            <section class="card feed-selection">
+                <div class="card-header">
+                    <h2>🌾 Yem Seçimi</h2>
+                </div>
+                <div class="card-body">
+                    <div class="feed-categories">
+                        <!-- Kaba Yemler -->
+                        <div class="feed-category">
+                            <h3>Kaba Yemler</h3>
+                            <div class="feed-list" id="roughageList">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                        <!-- Kesif Yemler -->
+                        <div class="feed-category">
+                            <h3>Kesif Yemler</h3>
+                            <div class="feed-list" id="concentrateList">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Selected Feeds & Amounts -->
+            <section class="card selected-feeds">
+                <div class="card-header">
+                    <h2>📝 Seçilen Yemler ve Miktarlar</h2>
+                </div>
+                <div class="card-body">
+                    <div class="selected-feeds-table-container">
+                        <table class="feeds-table" id="selectedFeedsTable">
+                            <thead>
+                                <tr>
+                                    <th>Yem Adı</th>
+                                    <th>Miktar (kg)</th>
+                                    <th>KM (kg)</th>
+                                    <th>HP (g)</th>
+                                    <th>ME (Mcal)</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="selectedFeedsBody">
+                                <tr class="empty-row">
+                                    <td colspan="6">Henüz yem seçilmedi...</td>
+                                </tr>
+                            </tbody>
+                            <tfoot id="feedsTotals" style="display: none;">
+                                <tr>
+                                    <td><strong>TOPLAM</strong></td>
+                                    <td id="totalAmount">0</td>
+                                    <td id="totalDM">0</td>
+                                    <td id="totalCP">0</td>
+                                    <td id="totalME">0</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <button class="btn-calculate" id="calculateBtn" onclick="calculateRation()">
+                        <span>📊</span> Rasyonu Hesapla
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="card results-section" id="resultsSection" style="display: none;">
+                <div class="card-header">
+                    <h2>📈 Rasyon Analizi</h2>
+                </div>
+                <div class="card-body">
+                    <!-- Requirements vs Provided -->
+                    <div class="comparison-grid">
+                        <div class="comparison-card">
+                            <h4>Kuru Madde (KM)</h4>
+                            <div class="progress-container">
+                                <div class="progress-bar" id="dmProgress"></div>
+                            </div>
+                            <div class="comparison-values">
+                                <span>Sağlanan: <strong id="dmProvided">0</strong> kg</span>
+                                <span>İhtiyaç: <strong id="dmRequired">0</strong> kg</span>
+                            </div>
+                            <div class="status-badge" id="dmStatus"></div>
+                        </div>
+
+                        <div class="comparison-card">
+                            <h4>Ham Protein (HP)</h4>
+                            <div class="progress-container">
+                                <div class="progress-bar" id="cpProgress"></div>
+                            </div>
+                            <div class="comparison-values">
+                                <span>Sağlanan: <strong id="cpProvided">0</strong> g</span>
+                                <span>İhtiyaç: <strong id="cpRequired">0</strong> g</span>
+                            </div>
+                            <div class="status-badge" id="cpStatus"></div>
+                        </div>
+
+                        <div class="comparison-card">
+                            <h4>Metabolik Enerji (ME)</h4>
+                            <div class="progress-container">
+                                <div class="progress-bar" id="meProgress"></div>
+                            </div>
+                            <div class="comparison-values">
+                                <span>Sağlanan: <strong id="meProvided">0</strong> Mcal</span>
+                                <span>İhtiyaç: <strong id="meRequired">0</strong> Mcal</span>
+                            </div>
+                            <div class="status-badge" id="meStatus"></div>
+                        </div>
+
+                        <div class="comparison-card">
+                            <h4>Kaba/Kesif Oranı</h4>
+                            <div class="ratio-display">
+                                <span class="ratio-value" id="roughageRatio">0</span>
+                                <span class="ratio-separator">:</span>
+                                <span class="ratio-value" id="concentrateRatio">0</span>
+                            </div>
+                            <div class="ratio-bar">
+                                <div class="ratio-fill roughage" id="roughageFill"></div>
+                                <div class="ratio-fill concentrate" id="concentrateFill"></div>
+                            </div>
+                            <div class="status-badge" id="ratioStatus"></div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="recommendations" id="recommendations">
+                        <h4>💡 Öneriler</h4>
+                        <ul id="recommendationsList">
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2026 Rasyon Pro - Büyükbaş Hayvan Besleme Asistanı</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
